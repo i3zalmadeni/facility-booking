@@ -146,6 +146,7 @@ const UB_SYS = [
   ["smart-plans/#dashboard", "الخطط الذكية", "cal", "الخطط والبرامج وتوثيقها"],
   ["teachers-community/#/home", "المجتمع المهني الذكي", "users", "النمو المهني والمجتمعات"],
   ["indibati/dashboard.html", "انضباطي", "clock", "الحضور والغياب والتأخر"],
+  ["smart-exams/dashboard.html", "الاختبارات الذكية", "file", "الكنترول والتصحيح والمراقبة"],
   ["qiyami/dashboard.html", "قيمي", "star", "النقاط والأوسمة والسلوك"],
   ["facility-booking/dashboard.html", "احجز مرفق", "building", "حجز المرافق والقاعات"],
   ["athar/dashboard.html", "أثر", "chart", "قياس الأثر وإدارة الاستبانات"],
