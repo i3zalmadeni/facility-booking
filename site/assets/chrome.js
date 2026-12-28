@@ -72,7 +72,7 @@ const UB_CSS = `.ub{display:flex;align-items:center;gap:10px;flex:none}
 .ub .ub-i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ub-c{position:absolute;inset-block-start:-6px;inset-inline-end:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#f0b34a;color:#3b2a06;font-size:.72rem;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #17414f;line-height:1}
 .ub-c[hidden],.ub-p[hidden],.ub a.ub-all[hidden]{display:none}
-.ub-p.ub-sp{width:min(500px,calc(100vw - 24px))}.ub-sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;overflow:auto}
+.ub-p.ub-sp{width:min(500px,calc(100vw - 24px))}.ub-sg{min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;overflow:auto}
 .ub a.ub-sys{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;border:1px solid var(--line,#e2edf1);background:var(--surface,#fff);color:var(--ink,#0d2b45);text-decoration:none;font-weight:400;white-space:normal;min-height:0;transition:border-color .15s,background .15s}
 .ub a.ub-sys::after{display:none}.ub a.ub-sys:hover{border-color:#18a4ab;background:var(--soft,#eef8fa);color:var(--ink,#0d2b45)}
 .ub a.ub-sys.on{border-color:#18a4ab;background:var(--brandsoft,#e3f6f7)}.ub a.ub-sys:focus-visible{outline:3px solid #f0b34a;outline-offset:2px}
@@ -330,4 +330,22 @@ function pubInit(active) {
     links.forEach((a) => { const on = a.dataset.s === cur; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); }); };
   if (!reduce) addEventListener("scroll", () => { if (!t) t = requestAnimationFrame(run); }, { passive: true }); else addEventListener("scroll", run, { passive: true });
   addEventListener("load", run); addEventListener("hashchange", () => setTimeout(run, 50)); setTimeout(run, 300);
+})();
+
+// قوائم الشريط على الجوال: تثبيت موضعها تحت زرها بالقياس الفعلي (آيفون يزيح الموضع التلقائي داخل الشريط اللاصق)
+(function () {
+  if (window.__ubPlace) return; window.__ubPlace = true;
+  const PAIRS = [["ubSP", "ubS"], ["ubP", "ubB"], ["ubUP", "ubU"]];
+  const place = () => PAIRS.forEach(([p, b]) => {
+    const P = document.getElementById(p), B = document.getElementById(b); if (!P || !B || P.hidden) return;
+    if (!matchMedia("(max-width:900px)").matches) { ["top", "margin-top", "max-height"].forEach((k) => P.style.removeProperty(k)); return; }
+    const want = Math.max(8, B.getBoundingClientRect().bottom + 10), vh = window.visualViewport ? visualViewport.height : innerHeight;
+    P.style.setProperty("margin-top", "0px", "important"); P.style.setProperty("top", want + "px");
+    P.style.setProperty("top", 2 * want - P.getBoundingClientRect().top + "px"); // يصحح أي إزاحة للمتصفح
+    P.style.setProperty("max-height", Math.max(160, vh - want - 12) + "px");
+  });
+  let t = 0; const later = () => { if (!t) t = requestAnimationFrame(() => { t = 0; place(); }); };
+  document.addEventListener("click", later, true);
+  addEventListener("scroll", later, { passive: true }); addEventListener("resize", later);
+  if (window.visualViewport) visualViewport.addEventListener("resize", later);
 })();
